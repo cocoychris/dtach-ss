@@ -1,0 +1,9 @@
+.claude/
+
+# macOS
+.DS_Store
+
+# 編輯器暫存
+*.swp
+*.swo
+*~

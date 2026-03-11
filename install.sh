@@ -15,23 +15,21 @@
 #
 ################################################################################
 
-set -e
-set -u
+set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SYSTEM_SCRIPTS_DIR="$SCRIPT_DIR/src"
 INSTALL_DIR="$HOME/.local/bin"
 
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-NC='\033[0m'
-
-info()    { echo -e "${BLUE}[INFO]${NC} $1"; }
-success() { echo -e "${GREEN}[OK]${NC} $1"; }
-warning() { echo -e "${YELLOW}[WARN]${NC} $1"; }
-error()   { echo -e "${RED}[ERROR]${NC} $1"; }
+_LIB="/usr/local/lib/shell-scripts-lib"
+if [[ ! -d "$_LIB" ]]; then
+    echo "[ERR] 缺少 shell-scripts-lib，請先執行安裝："
+    echo "      git clone git@github.com:cocoychris/shell-scripts-lib.git"
+    echo "      sudo bash shell-scripts-lib/install.sh"
+    exit 1
+fi
+source "$_LIB/log.sh"
+source "$_LIB/pause-if-direct.sh"
 
 command_exists() { command -v "$1" >/dev/null 2>&1; }
 
@@ -138,10 +136,3 @@ main() {
 }
 
 main "$@"
-
-# 若父程序不是 shell（例如從檔案管理器雙擊開啟），等待使用者按 Enter
-parent_cmd=$(ps -o comm= -p $PPID 2>/dev/null || true)
-case "$parent_cmd" in
-    bash|zsh|sh|dash|fish|ksh) ;;
-    *) read -rp "按 Enter 關閉視窗..." ;;
-esac
