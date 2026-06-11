@@ -11,7 +11,7 @@
 #   ./install.sh
 #
 # 安裝內容：
-#   ~/.local/bin/dtach-ss    主程式（每次安裝都會更新）
+#   ~/.local/bin/dtachss     主程式（每次安裝都會更新）
 #
 ################################################################################
 
@@ -30,6 +30,9 @@ if [[ ! -d "$_LIB" ]]; then
 fi
 source "$_LIB/log.sh"
 source "$_LIB/pause-if-direct.sh"
+
+# 動態載入舊名遷移模組（提供 migrate_legacy_commands）
+source "$SCRIPT_DIR/src/migrate.sh"
 
 command_exists() { command -v "$1" >/dev/null 2>&1; }
 
@@ -55,10 +58,10 @@ install_system_scripts() {
     info "安裝系統腳本到 $INSTALL_DIR ..."
     mkdir -p "$INSTALL_DIR"
 
-    cp "$SYSTEM_SCRIPTS_DIR/dtach-ss.sh" "$INSTALL_DIR/dtach-ss"
-    chmod +x "$INSTALL_DIR/dtach-ss"
+    cp "$SYSTEM_SCRIPTS_DIR/dtachss.sh" "$INSTALL_DIR/dtachss"
+    chmod +x "$INSTALL_DIR/dtachss"
 
-    success "dtach-ss 已安裝"
+    success "dtachss 已安裝"
 }
 
 ################################################################################
@@ -100,9 +103,9 @@ verify_installation() {
         && echo -e "${GREEN}✓${NC} dtach" \
         || echo -e "${RED}✗${NC} dtach 未安裝"
 
-    [ -x "$INSTALL_DIR/dtach-ss" ] \
-        && echo -e "${GREEN}✓${NC} dtach-ss" \
-        || echo -e "${RED}✗${NC} dtach-ss 未找到"
+    [ -x "$INSTALL_DIR/dtachss" ] \
+        && echo -e "${GREEN}✓${NC} dtachss" \
+        || echo -e "${RED}✗${NC} dtachss 未找到"
 
     echo "=========================================="
 }
@@ -117,7 +120,7 @@ main() {
     echo ""
 
     install_dtach;          echo ""
-    bash "$SCRIPT_DIR/src/migrate.sh" "$INSTALL_DIR"
+    migrate_legacy_commands "$INSTALL_DIR"
     install_system_scripts; echo ""
     setup_path;             echo ""
     verify_installation
@@ -128,8 +131,8 @@ main() {
     echo "=========================================="
     echo ""
     echo "快速開始："
-    echo "  dtach-ss              # 列出所有 session"
-    echo "  dtach-ss my-session   # 建立或附加到 session"
+    echo "  dtachss               # 列出所有 session"
+    echo "  dtachss my-session    # 建立或附加到 session"
     echo ""
     echo "分離 session：Ctrl+\\"
     echo "=========================================="

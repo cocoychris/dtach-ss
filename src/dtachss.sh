@@ -1,19 +1,22 @@
 #!/bin/bash
 ################################################################################
-# dtach-ss - dtach session 管理工具
+# dtachss - dtach session 管理工具
 ################################################################################
 #
 # 使用方式：
-#   dtach-ss                  # 列出所有 session
-#   dtach-ss <name>           # 附加或建立 session
-#   dtach-ss ls               # 列出所有 session
-#   dtach-ss kill <name>      # 終止 session
-#   dtach-ss clean            # 清理已終止的 session
-#   dtach-ss help             # 顯示幫助
+#   dtachss                  # 列出所有 session
+#   dtachss <name>           # 附加或建立 session
+#   dtachss ls               # 列出所有 session
+#   dtachss kill <name>      # 終止 session
+#   dtachss clean            # 清理已終止的 session
+#   dtachss help             # 顯示幫助
 #
 ################################################################################
 
-VERSION="0.2.0"
+VERSION="0.3.0"
+
+# 指令自我命名：訊息一律以實際呼叫名呈現，未來改名也不需動內文
+CMD="$(basename "$0")"
 
 SESSION_DIR="$HOME/.dtach-sessions"
 mkdir -p "$SESSION_DIR"
@@ -26,14 +29,14 @@ NC='\033[0m'
 
 show_help() {
     cat << EOF
-dtach-ss $VERSION - dtach session 管理工具
+$CMD $VERSION - dtach session 管理工具
 
 輕量級的 dtach session 管理器，用於建立、附加、列出及終止
 persistent shell session。SSH 斷線後 session 繼續運行。
 
 用法：
-  dtach-ss                  列出所有 session
-  dtach-ss <name>           附加到 session（不存在則建立）
+  $CMD                  列出所有 session
+  $CMD <name>           附加到 session（不存在則建立）
 
 指令：
   ls                        列出所有 session
@@ -45,8 +48,8 @@ persistent shell session。SSH 斷線後 session 繼續運行。
   -v, --version             顯示版本
 
 範例：
-  dtach-ss ai-training      # 建立或附加到 ai-training session
-  dtach-ss kill ai-training # 終止 ai-training session
+  $CMD ai-training      # 建立或附加到 ai-training session
+  $CMD kill ai-training # 終止 ai-training session
 
 快捷鍵：
   Ctrl+\\                    分離 session（進程繼續運行）
@@ -70,14 +73,14 @@ list_sessions() {
             if fuser "$socket" >/dev/null 2>&1; then
                 echo -e "${GREEN}●${NC} $session_name (活動)"
             else
-                echo -e "${RED}●${NC} $session_name (已終止，可用 'dtach-ss clean' 清理)"
+                echo -e "${RED}●${NC} $session_name (已終止，可用 '$CMD clean' 清理)"
             fi
         fi
     done
 
     echo ""
-    echo "使用 'dtach-ss <name>' 附加到 session"
-    echo "使用 'dtach-ss clean' 清理已終止的 session"
+    echo "使用 '$CMD <name>' 附加到 session"
+    echo "使用 '$CMD clean' 清理已終止的 session"
 }
 
 attach_or_create() {
@@ -148,11 +151,11 @@ case "${1:-}" in
     "")             list_sessions ;;
     ls|list)        list_sessions ;;
     kill)
-        [ -z "${2:-}" ] && { echo "用法: dtach-ss kill <session_name>"; exit 1; }
+        [ -z "${2:-}" ] && { echo "用法: $CMD kill <session_name>"; exit 1; }
         kill_session "$2"
         ;;
     clean)          clean_sessions ;;
     help|--help|-h) show_help ;;
-    -v|--version)   echo "dtach-ss $VERSION" ;;
+    -v|--version)   echo "$CMD $VERSION" ;;
     *)              attach_or_create "$1" ;;
 esac

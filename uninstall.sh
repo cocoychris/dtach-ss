@@ -3,6 +3,7 @@
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 INSTALL_DIR="${1:-$HOME/.local/bin}"
 SESSION_DIR="$HOME/.dtach-sessions"
 
@@ -15,6 +16,9 @@ if [[ ! -d "$_LIB" ]]; then
 fi
 source "$_LIB/log.sh"
 source "$_LIB/pause-if-direct.sh"
+
+# 動態載入舊名遷移模組（提供 migrate_legacy_commands），用於清掉殘留舊名指令
+source "$SCRIPT_DIR/src/migrate.sh"
 
 remove_if_exists() {
     local path="$1" label="$2"
@@ -32,7 +36,10 @@ main() {
     echo "=========================================="
     echo ""
 
-    remove_if_exists "$INSTALL_DIR/dtach-ss" "指令"
+    remove_if_exists "$INSTALL_DIR/dtachss" "指令"
+
+    # 清掉任何殘留的歷史命名指令
+    migrate_legacy_commands "$INSTALL_DIR"
 
     if [ -d "$SESSION_DIR" ]; then
         warning "保留 session 目錄：$SESSION_DIR"
